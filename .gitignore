@@ -1,0 +1,113 @@
+venv/
+__pycache__/
+*.py[cod]
+
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Build / output folders
+build/
+dist/
+*.egg-info/
+
+# Generated data, experiments, and local artifacts
+data/
+US_Dataset/
+US_Dataset_Python/
+TestFiles/
+linear_us_videos*/
+linear_us_windows_test/
+output_frames/
+previews/
+runs/
+runs_cpu/
+napari_venv/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npy
+*.npz
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+epoch_log.csv
+epoch_log.jsonl
+joined_output.csv
+preprocess_log.txt
+preview_first.png
+preview_last.png
+Demo.mp4
+ProgressReport_Stasek.pdf
+
+# LaTeX build files
+thesis/*.log
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex
+*.synctex(busy)
+*.toc
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.loa
+*.lol
+*.nav
+*.snm
+*.vrb
+*.xdy
+*.tdo
+
+# Latexmk
+*.xdv
+*.dvi
+
+# Keep final PDFs only if you want to version them.
+# Otherwise uncomment:
+# *.pdf
+
+thesis/116000_ai24m051.pdf

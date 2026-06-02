@@ -1,0 +1,228 @@
+augment:
+  enabled: true
+  disable_paired_photometric_if_gt: true
+  gain_max: 1.1
+  gain_min: 0.9
+  gamma_max: 1.05
+  gamma_min: 0.95
+  hflip_prob: 0.5
+  scale_max: 1.05
+  scale_min: 0.95
+  translate_px: 8
+data:
+  height: 112 # 384
+  register_pairs: false # when true, register bad frames to good frames
+  train_paired_neighbor_mode: mixed # good | bad | mixed (neighbors source for paired windows during training)
+  train_paired_bad_neighbor_prob: 0.8 # only for mixed mode
+  val_paired_neighbor_mode: good # keep validation context stable by default
+  val_paired_bad_neighbor_prob: 0.0
+  test_paired_neighbor_mode: good # match validation neighbor source for apples-to-apples val/test comparisons
+  test_paired_bad_neighbor_prob: 0.0
+  root: /kaggle/input/datasets/mastrich00/echonet-small2-10-03-26/derived # /kaggle/input/datasets/mastrich00/kollmann-05-02-26-cropped-aligned/derived
+  split_train: train
+  split_val: val
+  split_test: "" # optional final test split (empty = disabled)
+  synth_identity_prob: 0.1
+  width: 112 # 512
+  win: 5
+degrade:
+  clip_prob: 0.1
+  enabled: false # when false, WindowDataset will NOT synthesize degradations
+  gain_max: 1.0
+  gain_min: 0.8
+  gamma_max: 1.15
+  gamma_min: 0.95
+  paired_only: true # when true, use only paired samples from dataset
+  quantize_bits_max: 8
+  quantize_bits_min: 6
+  quantize_prob: 0.1
+  speckle_bright_protect_power: 4.0
+  speckle_cap: 1.25 # noise ∈ [~0.80, 1.25]
+  speckle_k_max: 12.0
+  speckle_k_min: 5.0 # higher k => milder speckle
+  speckle_sigma_max: 0.15
+  speckle_sigma_min: 0.12 # lower = milder
+  speckle_strength_max: 0.6
+  speckle_strength_min: 0.25
+  tgc_strength_max: 0.25
+  tgc_strength_min: -0.2
+  vignette_prob: 0.3
+device: cuda
+model:
+  base_ch: 64
+  dim_attn: 64
+  enforce_vertical_illum: true
+  heads: 4
+  in_ch: 2
+  use_depth_channel: true
+  type: default # "default" or "pix2pix" or "physics_gain" or "geogain"
+  use_skips: true
+  win: 5
+optim:
+  grad_clip: 1.0
+pix2pix:
+  bilinear: true
+  ngf: 64
+  predict_residual: true
+  residual_scale: 0.2
+save:
+  ckpt_interval: 1
+  num_samples: 6
+  out_dir: runs/exp12
+seed: 1337
+train:
+  adv_ramp_epochs: 5
+  adv_weight: 0.01
+  batch_size: 2
+  beta1: 0.5
+  beta2: 0.999
+  blend_policy: 0 # blending policy for intensity_only correction
+  strict_gain_path: true # when gain is predicted: output = input*gain (skip blend/hf-preserve/residual add)
+  use_gain_applied_output_everywhere: true # route train/val image-space objectives to bad*gain when gain exists
+  d_steps: 1
+  d_input_noise: 0.01
+  d_noise_anneal_epochs: 10
+  debug: true
+  edge_weight: 0.1
+  ema_decay: 0.999
+  epochs: 60
+  fm_layer_weights: [1.0, 1.0, 1.0]
+  fm_weight: 1.0
+  gain_lowfreq_penalty: 5.0
+  tgc_geometry: curved # linear (top-bottom depth) or curved (sector/radial depth)
+  gain_masked: true
+  gain_monotonic_weight: 2.0
+  gain_lap_weight: 0.5
+  gain_target_depth_blend: 0.9 # 1.0 = depth-only target gain; 0.0 = fully 2D target
+  gain_target_lowpass_kernel: 17 # odd kernel; smooths target gain to suppress leopard artifacts
+  gain_row_consistency_weight: 60.0 # used only when use_legacy_gain_regs=true
+  gain_row_std_weight: 20.0 # used only when use_legacy_gain_regs=true
+  gain_tgc_bias: 0.995 # legacy fallback (used if geometry-specific keys are absent)
+  gain_tgc_bias_linear: 0.995 # strong row/depth prior for linear probes
+  gain_tgc_bias_curved: 0.0 # disable row-only prior for curved probes (allow radial structure)
+  gain_tv_weight: 1.5
+  gain_tv_lateral_weight: 2.0 # stronger smoothing across width (left-right)
+  gain_tv_depth_weight: 0.5 # allow more change along depth (top-bottom)
+  gain_weight: 1.5
+  gain_profile_smooth_kernel: 25 # odd kernel (depth-axis smoothing of gain profile)
+  gain_map_smooth_kernel: 7 # odd kernel (final 2D smoothing before applying gain)
+  gc_input_weight: 0.1
+  gc_weight: 0.1 # structure
+  hf_preserve: 0.25 # 0 = off, 0.1-0.4 recommended
+  identity_weight: 1
+  illum_depth_tv_weight: 10.0
+  illum_lateral_weight: 0.3
+  illum_lateral_scale: 0.08
+  illum_lowfreq_match_weight: 0.1
+  illum_map_weight: 0.001
+  illum_monotonic_weight: 10.0
+  illum_separable_weight: 20.0
+  illum_tv_weight: 0.01
+  intensity_only: true # when true supervise gain map instead of pixel L1/SSIM
+  l1_weight: 0.05
+  label_flip_prob: 0.03
+  log_interval: 30
+  lowrank_reg_weight: 0.01
+  lr_d: 5.0e-05
+  lr_g: 0.0003
+  num_workers: 4
+  predict_gain: true # when true create generator with predict_gain=True
+  gain_vis_use_fixed_range: true # visualize gain using [gain_min,gain_max] instead of per-sample min/max
+  residual_clip: 0.10 # max abs residual per pixel
+  residual_lowfreq_penalty: 0.1
+  residual_mag_weight: 0.005
+  residual_supervise_weight: 0.5
+  residual_tv_weight: 0.0001
+  rowmatch_weight: 2.0
+  scanline_weight: 2.0
+  ssim_weight: 0.4
+  temporal_smooth_weight: 0.05
+  temporal_profile_weight: 0.02
+  temporal_profile_kernel: 9
+  temporal_sequence_mode: gain_applied
+  use_ema: true
+  use_degradation_gt: true # recommended for synthetic EchoNet paired data
+  degradation_gt_gain_direction: degradation # 'degradation' (good->bad, invert for supervision) or 'correction' (bad->good)
+  degradation_gt_eval: true
+  degradation_gt_visualize: true
+  degradation_gt_vis_max_batches: 128
+  degradation_gt_vis_profile_bins: 48
+  use_legacy_gain_regs: false
+  val_interval: 1
+  warmup_epochs: 5
+  weight_decay: 0.0001
+loss:
+  use_perceptual: true
+  perceptual_layers: ['relu1_2']
+  w_perceptual: 0.05
+  use_patch_loss: true
+  w_patch: 0.5
+  patch_size: 64
+  use_style: false
+  w_style: 0.01
+  use_histogram: true
+  w_histogram: 0.05
+  use_adaptive_mask: true
+  mask_dilate_kernel: 5
+  
+  # Existing weights with adjustments
+  l1_weight: 0.1       # Reduced from 10.0
+  ssim_weight: 0.1
+  gc_weight: 0.2       # Gradient correlation weight
+
+visualization:
+  plot_all_metrics: true
+  save_individual_plots: true
+  create_html_report: true
+  plot_comparisons:
+    - ["L1", "PatchL1"]           # Compare traditional vs patch-based L1
+    - ["SSIM", "GradCorr"]        # Compare structural vs gradient similarity
+    - ["train_G", "train_D"]      # Compare generator vs discriminator losses
+  rolling_average_window: 5        # Window size for rolling averages (0 to disable)
+  dpi: 150                         # Image resolution
+  figsize: [12, 8]                 # Default figure size
+  include_summary_stats: true
+  include_all_plots: true
+
+test:
+  enabled: false
+  metrics_dir: test
+
+val:
+  patch_eval_patches: 5
+  eval_hist_bins: 64
+  anatomy_nmi_bins: 64
+  eval_depth_bins: 8
+  eval_gain_profile_bins: 48
+  anatomy_nmi_mode: gradient
+  anatomy_mask_mode: gradient_union
+  anatomy_edge_quantile: 0.75
+  anatomy_mask_dilate_kernel: 5
+  anatomy_weight_edges: true
+  anatomy_eps: 1.0e-6
+  export_bad_reference_metrics: true
+  export_delta_metrics: true
+  compute_tgc_metrics: false
+  tgc_metrics_max_batches: 0  # 0 => all batches eligible
+  tgc_metrics_stride: 1
+  tgc_eval:
+    enabled: true
+    stride: 1
+    max_frames: 0  # 0 => use all validation frames
+    n_bands: 8
+    levels: 32
+    band_height: 32
+    hist_bins: 64
+    depth_bins: 8
+    n_median_rows: 1
+    dark_method: otsu
+    dark_min_area: 50
+    cwssim_window_size: 7
+    cwssim_scales: 3
+    cwssim_base_sigma: 1.2
+    cwssim_k: 1.0e-6
+    compute_fid: false
+    compute_kid: false
+    compute_niqe: false
+    compute_brisque: false
+    use_lpips: false

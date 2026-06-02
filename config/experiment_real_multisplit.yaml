@@ -1,0 +1,30 @@
+save:
+  out_dir: runs/real_multisplit_compare
+seed: 1337
+
+experiment:
+  enabled: true
+  num_splits: 1 # run one split per Kaggle session
+  split_start_index: 18 # for Kaggle chunked runs: keep num_splits=1 and set this to 0,1,2,...
+  base_seed: 1337
+  split_ratio: 0.8
+  test_ratio: 0.1
+  keep_prepared_data: false
+  stats_tests: [paired_t, wilcoxon]
+
+  prep:
+    kind: real_ffmpeg
+    args:
+      dataset_root: /kaggle/input/datasets/mastrich00/kollmann-all-clean
+      layout: paired
+      fps: 25
+      win: 5
+      frame_gap_seconds: 0
+      max_windows_per_video: 5
+      extensions: ["*.mp4", "*.avi", "*.mov", "*.mkv", "*.mpg", "*.mpeg", "*.m4v"]
+
+  models:
+    - name: default
+      cfg: config/real_paired.yaml
+    - name: geogain
+      cfg: config/geogain_linear_real_paired.yaml

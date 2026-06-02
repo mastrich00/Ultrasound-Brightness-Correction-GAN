@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ultrasound-quality-correction"
+version = "0.1.0"
+description = "Ultrasound quality correction training and TGC/depth metrics tooling."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "scipy",
+  "scikit-image",
+  "opencv-python",
+  "pandas",
+  "pyyaml",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+fid = [
+  "lpips>=0.1.4",
+  "pytorch-fid>=0.3.0",
+]
+dev = [
+  "pytest>=8.0",
+]

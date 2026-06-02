@@ -1,0 +1,30 @@
+save:
+  out_dir: runs/echonet_multisplit_compare
+seed: 1337
+
+experiment:
+  enabled: true
+  num_splits: 1 # run one split per Kaggle session
+  split_start_index: 9 # for Kaggle chunked runs: keep num_splits=1 and set this to 0,1,2,...
+  base_seed: 1337
+  split_ratio: 0.8
+  test_ratio: 0.1
+  keep_prepared_data: false
+  stats_tests: [paired_t, wilcoxon]
+
+  prep:
+    kind: echonet_curved_pairs
+    args:
+      video_dir: /kaggle/input/datasets/mastrich00/echonet-500
+      output_mode: windows
+      win: 5
+      frame_gap_seconds: 0
+      max_windows_per_video: 2
+      extensions: ["*.avi"]
+      severity_weights: [1.0, 2.0, 10.0]
+
+  models:
+    - name: default
+      cfg: config/echonet_synthetic.yaml
+    - name: geogain
+      cfg: config/geogain_curved_echonet.yaml
