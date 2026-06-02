@@ -527,3 +527,7 @@ python scripts/analyze_paired_quality_run_consistency.py --run_level_csv runs/pa
 - Training runs out of GPU memory: lower `train.batch_size`, `data.height`, and `data.width`.
 - Windows DataLoader issues: set `train.num_workers: 0` in the config.
 - Very small datasets may not create usable splits. Use at least two scenes for train/val and at least three scenes for train/val/test.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE) for details.
